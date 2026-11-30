@@ -1,6 +1,6 @@
 {
   "name": "aurora-curtains-theme",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "極光：滿天星斗裡的極光光簾，在 GPU 上即時畫出，會漂移、摺疊、每隔幾分鐘爆發舞動，滑鼠可以撥動；按鈕切換綠、紫、紅、七彩四種極光，介面顏色跟著變。Curtains of aurora in a starry night for the Claude Desktop Code tab, drawn live on the GPU: they drift and fold, flare up every few minutes and stir under the pointer; buttons switch between green, violet, crimson and rainbow aurora, and the app's colors follow.",
   "author": {
     "name": "guinea19820623-star",

@@ -113,10 +113,18 @@ function dance($: EngineInterface, st: Show) {
 export const register: Register = (on) => {
   const st: Show = { palette: 'violet', burst: 0, active: false }
 
+  // Every theme set, heard or made, takes the next number, and only the newest one
+  // that was not refused decides whether this theme stands: when two mods start at
+  // once, the answer to an older set can come back after a newer one was heard.
+  let sets = 0
+  let decided = 0
+
   on('theme.set', async ($, e, next) => {
+    const turn = ++sets
     const result = await next(e)
 
-    if (!('deny' in result)) {
+    if (!('deny' in result) && turn > decided) {
+      decided = turn
       follow($, st, isMine(e))
     }
 
@@ -124,9 +132,11 @@ export const register: Register = (on) => {
   })
 
   on('theme.clear', async ($, e, next) => {
+    const turn = ++sets
     const result = await next(e)
 
-    if (!('deny' in result)) {
+    if (!('deny' in result) && turn > decided) {
+      decided = turn
       follow($, st, false)
     }
 
@@ -149,12 +159,18 @@ export const register: Register = (on) => {
       await $.command.register({ name: `aurora-${p.id}`, description: `換成${p.describe}` })
     }
     await $.command.register({ name: 'aurora-dance', description: '讓極光爆發、舞動一陣子（亞暴）' })
+    const turn = ++sets
     const set = await $.theme.set(lookFor(st.palette))
 
     if (!set.isDrawn) {
       $.ui.status(set.reason)
     }
-    follow($, st, set.isDrawn || set.requestId !== undefined)
+    // The mod's own set may not pass through its own theme.set hook; if it did, or a newer set
+    // was heard meanwhile, that one has decided already.
+    if (turn > decided) {
+      decided = turn
+      follow($, st, set.isDrawn || set.requestId !== undefined)
+    }
 
     return next(e)
   })
